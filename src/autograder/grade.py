@@ -72,8 +72,9 @@ def main():
         if date is None:
             return 0
 
-    git = Git(cfg.git_cfg, args, date)
-    github = Github(cfg.github_cfg, args, git.cfg.org)
+    if args.action != 'test':
+        git = Git(cfg.git_cfg, args, date)
+        github = Github(cfg.github_cfg, args, git.cfg.org)
 
     # Build list of repos to run, either from '.' or list of students
     repos = []
