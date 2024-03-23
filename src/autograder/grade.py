@@ -72,6 +72,8 @@ def main():
         if date is None:
             return 0
 
+    git = None
+    github = None
     if args.action != 'test':
         git = Git(cfg.git_cfg, args, date)
         github = Github(cfg.github_cfg, args, git.cfg.org)
@@ -101,20 +103,20 @@ def main():
     for repo in repos:
         print_justified(repo.local_path, longest)
         try:
-            if args.action == 'clone':
+            if args.action == 'clone' and git is not None:
                 git.clone(repo)
-            elif args.action == 'pull':
+            elif args.action == 'pull' and git is not None:
                 git.pull(repo)
             elif args.action == 'exec':
                 output = cmd_exec_capture(args.exec_cmd, wd=repo.local_path, shell=True)
                 print(output)
             elif args.action == 'class' or args.action == 'test':
-                if args.github_action:
+                if args.github_action and github is not None:
                     repo_results = github.get_action_results(repo.student)
                     print(repo_results['score'])
                 else:
                     repo_results = tester.test(repo)
-                if args.action == 'class':
+                if args.action == 'class' and git is not None:
                     repo_results['comment'] = git.get_url_for_hash(repo_results['comment'], repo)
                     class_results.append(repo_results)
         except Exception as e:
